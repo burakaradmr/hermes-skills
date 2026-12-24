@@ -1,8 +1,8 @@
 # hermes-skills
 
-![Hermes Agent için sekiz Türkçe beceri ve kullanım alanları](docs/kapak.png)
+![Hermes Agent için 12 Türkçe beceri ve kullanım alanları](docs/kapak.png)
 
-[Hermes Agent](https://hermes-agent.nousresearch.com) için sekiz Türkçe beceri. Her biri belirli bir işte ajanın hangi adımları izleyeceğini ve sonucu nasıl doğrulayacağını anlatan bir `SKILL.md` dosyası.
+[Hermes Agent](https://hermes-agent.nousresearch.com) için 12 Türkçe beceri. Her biri belirli bir işte ajanın hangi adımları izleyeceğini ve sonucu nasıl doğrulayacağını anlatan bir `SKILL.md` dosyası.
 
 [Kurulum](#kurulum) · [Beceriler](#beceriler) · [Deneme senaryoları](docs/denemeler.md) · [MIT](LICENSE)
 
@@ -14,7 +14,7 @@
 hermes skills install burakaradmr/hermes-skills/skills/external-second-opinion
 ```
 
-Başka bir beceri kurmak için komutun sonundaki adı değiştir. Hermes paketi tarar ve varsa `references/` klasörünü de indirir.
+Başka bir beceri için komutun sonundaki `external-second-opinion` yerine tablodaki adı yaz. Hermes paketi tarar ve varsa `references/` klasörünü de indirir.
 
 Yeni bir sohbette şöyle deneyebilirsin.
 
@@ -26,6 +26,7 @@ Beklenen çıktı, gözlemleri varsayımlardan ayıran ve sorunun kaynağını d
 
 | İhtiyaç | Beceri | Beklenen çıktı |
 | --- | --- | --- |
+| İlk sürümün kapsamını seçmek | [mvp-scope](skills/mvp-scope/SKILL.md) | Kullanıcı akışı, ertelenen işler ve kabul koşulları |
 | Hatanın nedenini bulmak | [systematic-debugging](skills/systematic-debugging/SKILL.md) | Tekrar adımları ve olası nedenleri ayıran deney |
 | Bir davranışı testle geliştirmek | [test-driven-development](skills/test-driven-development/SKILL.md) | Önce hatayı yakalayan, düzeltmeden sonra geçen test |
 | Commit öncesi değişiklikleri incelemek | [requesting-code-review](skills/requesting-code-review/SKILL.md) | Dosya, satır, etki ve doğrulama adımıyla bulgular |
@@ -34,14 +35,18 @@ Beklenen çıktı, gözlemleri varsayımlardan ayıran ve sorunun kaynağını d
 | Bir ajan veya MCP sunucusu seçmek | [mcp-coding-agent-vetting](skills/mcp-coding-agent-vetting/SKILL.md) | Kaynak koduna dayalı izin ve özellik karşılaştırması |
 | Hazır prompt paketini değerlendirmek | [prompt-bundle-review](skills/prompt-bundle-review/SKILL.md) | Tekrarlanan, çelişen ve denemeye değer kurallar |
 | İkinci görüş almak | [external-second-opinion](skills/external-second-opinion/SKILL.md) | Paylaşılabilir soru veya gelen yanıt için doğrulama planı |
+| GitHub sayfasını düzenlemek | [github-repo-polish](skills/github-repo-polish/SKILL.md) | Doğrulanmış kurulum adımları, görseller ve bağlantılar |
+| Yayına çıkma kararı vermek | [production-readiness](skills/production-readiness/SKILL.md) | Aday sürümün riskleri, eksik kanıtlar ve yayın kararı |
+| Yayını kullanıcı gözünden kontrol etmek | [deployment-verification](skills/deployment-verification/SKILL.md) | Çalışan sürüm, kritik işlem ve hizmet durumu |
 
 ## Örnek çalışma akışı
 
-Sepete sıfır adet gönderildiğinde ürün tekrar ekleniyor.
+Bir randevu uygulamasının ilk sürümünü hazırladığını düşün. İlgili aşamada şu isteklerden birini kullanabilirsin.
 
-1. `systematic-debugging` ile sıfırın hangi adımda bire dönüştüğünü bul.
-2. `test-driven-development` ile sıfır ve eksik değer için ayrı testler yazıp hatayı düzelt.
-3. `requesting-code-review` ile değişikliğin diğer çağrıları etkileyip etkilemediğini incele.
+1. `mvp-scope` — “İki günüm var. Müşteri boş saat seçip onay alabilsin. Hangi işleri erteleyebilirim?”
+2. `github-repo-polish` — “README’yi ilk kez çalıştıracak biri için düzenle. Kurulumu temiz bir kopyada dene.”
+3. `production-readiness` — “Bu sürüm randevu tablosunu değiştiriyor. Yayına çıkmadan önce geri dönüş planını kontrol et.”
+4. `deployment-verification` — “Yayın tamamlandı. Beklenen sürümün açıldığını ve boş saatlerin listelendiğini randevu oluşturmadan doğrula.”
 
 Beceriler ayrı ayrı kurulabilir. Kod sayımı için [pygount](https://pypi.org/project/pygount/) gerekir. MCP inceleme becerisi Linux için işaretlidir.
 
