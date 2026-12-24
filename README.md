@@ -1,65 +1,50 @@
 # hermes-skills
 
-Hermes Agent'ı kendi sunucumda 7/24 çalıştırırken biriken beceriler.
+![Hermes Agent için sekiz Türkçe beceri ve kullanım alanları](docs/kapak.png)
 
-Bunlar demo değil. Her biri gerçek işte kullanıldı; gece yarısı bir şey kırıldıktan sonra ortaya çıkan tuzaklar, işe yaramayınca atılan adımlar ve sonunda çalışan hâliyle kaldı. `SKILL.md` okuyan her harness'ta çalışır — [Hermes Agent](https://hermes-agent.nousresearch.com) için yazıldı.
+[Hermes Agent](https://hermes-agent.nousresearch.com) için sekiz Türkçe beceri. Her biri belirli bir işte ajanın hangi adımları izleyeceğini ve sonucu nasıl doğrulayacağını anlatan bir `SKILL.md` dosyası.
+
+[Kurulum](#kurulum) · [Beceriler](#beceriler) · [Deneme senaryoları](docs/denemeler.md) · [MIT](LICENSE)
 
 ## Kurulum
 
-```bash
-git clone https://github.com/burakaradmr/hermes-skills.git
-cp -r hermes-skills/skills/* ~/.hermes/skills/
-```
-
-Tek beceri için klasörü `references/` ile birlikte kopyala:
+Önce `hermes skills list` ile aynı adlı bir beceri kurulu mu kontrol et. Ardından istediğin beceriyi seç.
 
 ```bash
-cp -r hermes-skills/skills/systematic-debugging ~/.hermes/skills/
+hermes skills install burakaradmr/hermes-skills/skills/external-second-opinion
 ```
 
-Profil kullanıyorsan hedef `~/.hermes/profiles/<profil>/skills/`. Kopyaladıktan sonra yeni sohbet aç ya da Hermes'i yeniden başlat.
+Başka bir beceri kurmak için komutun sonundaki adı değiştir. Hermes paketi tarar ve varsa `references/` klasörünü de indirir.
+
+Yeni bir sohbette şöyle deneyebilirsin.
+
+> external-second-opinion kullan. Giriş testi tek başına geçiyor ama tüm testleri birlikte çalıştırınca bazen kalıyor. Başka bir geliştiriciye gönderebileceğim kısa bir soru hazırla. Eksik bilgileri işaretle.
+
+Beklenen çıktı, gözlemleri varsayımlardan ayıran ve sorunun kaynağını daraltacak bir deney isteyen kısa bir metin. Bu örnekte dışarıya veri gönderilmez.
 
 ## Beceriler
 
-### Hata ayıklama ve kod kalitesi
+| İhtiyaç | Beceri | Beklenen çıktı |
+| --- | --- | --- |
+| Hatanın nedenini bulmak | [systematic-debugging](skills/systematic-debugging/SKILL.md) | Tekrar adımları ve olası nedenleri ayıran deney |
+| Bir davranışı testle geliştirmek | [test-driven-development](skills/test-driven-development/SKILL.md) | Önce hatayı yakalayan, düzeltmeden sonra geçen test |
+| Commit öncesi değişiklikleri incelemek | [requesting-code-review](skills/requesting-code-review/SKILL.md) | Dosya, satır, etki ve doğrulama adımıyla bulgular |
+| Bir fikrin uygulanabilirliğini ölçmek | [spike](skills/spike/SKILL.md) | Küçük bir deney, ölçümler ve karar |
+| Depodaki kodu saymak | [codebase-inspection](skills/codebase-inspection/SKILL.md) | Dil dağılımı, kod satırları ve sayımın kapsamı |
+| Bir ajan veya MCP sunucusu seçmek | [mcp-coding-agent-vetting](skills/mcp-coding-agent-vetting/SKILL.md) | Kaynak koduna dayalı izin ve özellik karşılaştırması |
+| Hazır prompt paketini değerlendirmek | [prompt-bundle-review](skills/prompt-bundle-review/SKILL.md) | Tekrarlanan, çelişen ve denemeye değer kurallar |
+| İkinci görüş almak | [external-second-opinion](skills/external-second-opinion/SKILL.md) | Paylaşılabilir soru veya gelen yanıt için doğrulama planı |
 
-| Beceri | Ne yapar |
-|---|---|
-| **[systematic-debugging](skills/systematic-debugging)** | 4 aşamalı kök neden takibi. Rastgele yama yok: mekanizmayı anla, hipotezi kanıtla, düzeltmeyi sonra yap. |
-| **[test-driven-development](skills/test-driven-development)** | RED-GREEN-REFACTOR. Test önce yazılır, kırmızı görülmeden kod yazılmaz. |
-| **[requesting-code-review](skills/requesting-code-review)** | Commit öncesi tek geçiş: sır taraması, kalite kapıları, statik kontroller, gerekirse otomatik düzeltme. |
-| **[spike](skills/spike)** | Fikri üretime bağlamadan önce atılabilir deneyle doğrula; ölç, karar ver, deneyi at. |
+## Örnek çalışma akışı
 
-### Kod tabanı ve araç değerlendirme
+Sepete sıfır adet gönderildiğinde ürün tekrar ekleniyor.
 
-| Beceri | Ne yapar |
-|---|---|
-| **[codebase-inspection](skills/codebase-inspection)** | pygount ile dil, satır ve oran envanteri — büyük repoya ilk bakış. |
-| **[mcp-coding-agent-vetting](skills/mcp-coding-agent-vetting)** | Açık kaynak kodlama ajanı / MCP sunucusu değerlendirme: güvenlik, token saklama, bağlam maliyeti, puan tablosu. |
+1. `systematic-debugging` ile sıfırın hangi adımda bire dönüştüğünü bul.
+2. `test-driven-development` ile sıfır ve eksik değer için ayrı testler yazıp hatayı düzelt.
+3. `requesting-code-review` ile değişikliğin diğer çağrıları etkileyip etkilemediğini incele.
 
-### Agent operasyonu
+Beceriler ayrı ayrı kurulabilir. Kod sayımı için [pygount](https://pypi.org/project/pygount/) gerekir. MCP inceleme becerisi Linux için işaretlidir.
 
-| Beceri | Ne yapar |
-|---|---|
-| **[prompt-bundle-review](skills/prompt-bundle-review)** | Yapıştırılan prompt paketini kurmadan önce sahiplenme: çelişkiler, gizli maliyet, güvenlik. |
-| **[external-second-opinion](skills/external-second-opinion)** | Tıkanınca kopyala-yapıştır hazır soru bloğu — dış modele bağlamı ve kanıtı tek seferde ver. |
+## Kaynaklar
 
-## Gereksinimler
-
-Çoğu sadece Markdown talimatı; ek bağımlılık istemez. `codebase-inspection` için `pygount` gerekir:
-
-```bash
-pip install pygount
-```
-
-## Notlar
-
-- `description` alanları 60 karakteri geçmez; Hermes araç listesinde görünen tetikleyici cümle budur, uzatınca eşleşme bozulur.
-- Bir beceriyi kopyalarken yanındaki `references/` klasörünü atlama — asıl ayrıntı ve kontrol listeleri orada.
-- Beceriler birbirini tamamlar: `systematic-debugging` → `test-driven-development` → `requesting-code-review` aynı iş akışının parçalarıdır; teker teker değil, birlikte kullanıldığında işe yarar.
-
-## Lisans
-
-MIT — bkz. [LICENSE](LICENSE). Kullan, fork'la, geliştir.
-
-Bazı akışlar MIT lisanslı [obra/superpowers](https://github.com/obra/superpowers) (`systematic-debugging`, `test-driven-development`, `requesting-code-review`) ve [gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done) (`spike`) projelerinden uyarlanmıştır.
+Hata ayıklama, test odaklı geliştirme ve kod inceleme akışları [obra/superpowers](https://github.com/obra/superpowers), fizibilite deneyi ise [gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done) temel alınarak uyarlandı. Kod inceleme becerisinin kaynakları arasında MorAlekss de yer alıyor.

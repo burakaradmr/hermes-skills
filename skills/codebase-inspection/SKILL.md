@@ -1,116 +1,35 @@
 ---
 name: codebase-inspection
-description: "pygount ile kod tabanı incele: LOC, dil, oran."
-version: 1.0.0
+description: "Depodaki dilleri, dosya sayılarını ve kod satırlarını pygount ile ölç."
+version: 2.0.0
 author: Burak Karademir
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [LOC, Kod Analizi, pygount, Kod Tabanı, Metrikler, Depo]
-    related_skills: [github]
 prerequisites:
   commands: [pygount]
 ---
 
-# pygount ile Kod Tabanı İncelemesi
+# Kod envanteri
 
-`pygount` kullanarak depolarda kod satırı sayısı, dil dağılımı, dosya sayısı ve kod-yorum oranlarını analiz et.
+Önce istenen kapsamı belirle. Çalışma dizini kaydedilmemiş değişiklikler ve izlenmeyen dosyalar içerebilir. Belirli bir sürüm isteniyorsa o sürümün temiz bir kopyasını kullan.
 
-## Ne Zaman Kullanılır
+`pygount --version` ile aracı kontrol et. Eksikse izin verilen izole bir Python ortamında `python -m pip install pygount` kullan. Sistem Python'unun korumalarını değiştirme.
 
-- Kullanıcı LOC (kod satırı) sayısı sorduğunda
-- Kullanıcı bir deponun dil dağılımını istediğinde
-- Kullanıcı kod tabanının boyutu veya bileşimi hakkında sorduğunda
-- Kullanıcı kod-yorum oranlarını istediğinde
-- Genel "bu depo ne kadar büyük" sorularında
+## Ölçüm
 
-## Ön Koşullar
+Depo kökünden çalıştır. Dışlama listesini projeye göre düzenle. Örneğin `build` elle yazılmış kaynak içeriyorsa listeden çıkar.
 
 ```bash
-pip install --break-system-packages pygount 2>/dev/null || pip install pygount
+pygount --folders-to-skip=".git,node_modules,.venv,venv,dist,build,__pycache__,.next,coverage" --format=summary .
 ```
 
-## 1. Temel Özet (En Sık Kullanılan)
+En büyük dosyalar veya tekrar üretilebilir karşılaştırma istenirse aynı komutta `--format=json` kullan. Önce bir kaydın alanlarına bak, sonra kod satırı sayısına göre sırala. İki sürümde aynı araç sürümünü ve dışlamaları kullan.
 
-Dosya sayıları, kod satırları ve yorum satırlarıyla birlikte tam dil dağılımını al:
+## Kontrol
 
-```bash
-cd /path/to/repo
-pygount --format=summary \
-  --folders-to-skip=".git,node_modules,venv,.venv,__pycache__,.cache,dist,build,.next,.tox,.eggs,*.egg-info" \
-  .
-```
-
-**ÖNEMLİ:** Bağımlılık/derleme dizinlerini hariç tutmak için mutlaka `--folders-to-skip` kullan; aksi hâlde pygount bunların içine girer ve çok uzun sürer ya da takılabilir.
-
-## 2. Yaygın Klasör Hariç Tutmaları
-
-Proje türüne göre ayarla:
-
-```bash
-# Python projects
---folders-to-skip=".git,venv,.venv,__pycache__,.cache,dist,build,.tox,.eggs,.mypy_cache"
-
-# JavaScript/TypeScript projects
---folders-to-skip=".git,node_modules,dist,build,.next,.cache,.turbo,coverage"
-
-# General catch-all
---folders-to-skip=".git,node_modules,venv,.venv,__pycache__,.cache,dist,build,.next,.tox,vendor,third_party"
-```
-
-## 3. Belirli Bir Dile Göre Filtrele
-
-```bash
-# Only count Python files
-pygount --suffix=py --format=summary .
-
-# Only count Python and YAML
-pygount --suffix=py,yaml,yml --format=summary .
-```
-
-## 4. Dosya Bazında Ayrıntılı Çıktı
-
-```bash
-# Default format shows per-file breakdown
-pygount --folders-to-skip=".git,node_modules,venv" .
-
-# Sort by code lines (pipe through sort)
-pygount --folders-to-skip=".git,node_modules,venv" . | sort -t$'\t' -k1 -nr | head -20
-```
-
-## 5. Çıktı Biçimleri
-
-```bash
-# Summary table (default recommendation)
-pygount --format=summary .
-
-# JSON output for programmatic use
-pygount --format=json .
-
-# Pipe-friendly: Language, file count, code, docs, empty, string
-pygount --format=summary . 2>/dev/null
-```
-
-## 6. Sonuçları Yorumlama
-
-Özet tablodaki sütunlar:
-- **Dil** — algılanan programlama dili
-- **Dosyalar** — o dile ait dosya sayısı
-- **Kod** — gerçek kod satırları (çalıştırılabilir/bildirimsel)
-- **Yorum** — yorum veya belge niteliğindeki satırlar
-- **%** — toplam içindeki yüzde
-
-Özel sözde diller:
-- `__empty__` — boş dosyalar
-- `__binary__` — ikili dosyalar (görseller, derlenmiş dosyalar vb.)
-- `__generated__` — otomatik üretilmiş dosyalar (sezgisel tespit)
-- `__duplicate__` — içeriği birebir aynı dosyalar
-- `__unknown__` — tanınmayan dosya türleri
-
-## Tuzaklar
-
-1. **Her zaman .git, node_modules ve venv dizinlerini hariç tut** — `--folders-to-skip` olmadan pygount her şeyin içine girer; büyük bağımlılık ağaçlarında dakikalar sürebilir veya takılabilir.
-2. **Markdown 0 kod satırı gösterir** — pygount Markdown içeriğinin tamamını yorum sayar, kod değil. Bu beklenen bir davranıştır.
-3. **JSON dosyaları düşük kod sayısı gösterir** — pygount JSON satırlarını ihtiyatlı sayabilir. Doğru JSON satır sayısı için doğrudan `wc -l` kullan.
-4. **Büyük monorepolar** — çok büyük depolarda her şeyi taramak yerine belirli dilleri hedeflemek için `--suffix` kullanmayı düşün.
+- Üretilmiş dosyaları, bağımlılıkları ve beklenmedik dil sınıflarını örnekle. Hata çıktısını gizleme.
+- Dil payını toplam kod satırı üzerinden hesapla. Toplam sıfırsa oran tanımsızdır. Örneğin yalnız Markdown içeren depoda içerik yorum sütununa gidebilir.
+- Raporda kapsam, dışlamalar, dil başına dosya ve kod satırı, ayrıca sayımı etkileyen istisnalar yer alsın. Satır sayısından kalite veya geliştirme süresi çıkarma.
